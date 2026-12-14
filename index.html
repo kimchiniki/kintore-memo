@@ -358,6 +358,11 @@ label.fld input::placeholder{color:var(--chev)}
     </form>
     <p class="gf" id="linkErr" style="color:var(--red)"></p>
     <p class="gf">各アプリの「共有」→「リンクをコピー」で取ったリンクを貼ると、自動で保存されます。空欄のときは各アプリのトップを開きます。Instagramの投稿やリールのリンクは、アプリで直接開けないため通常のリンクとして開きます。</p>
+    <h2 class="gh">iCloud</h2>
+    <div class="g"><button class="rw orx" id="bkUp">iCloudにバックアップ</button><button class="rw orx" id="bkIn">バックアップから復元</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+    <p class="gf" id="bkLast"></p>
+    <p class="gf">共有メニューで「"ファイル"に保存」を選び、保存先を「iCloud Drive」にします。復元では、そのファイルを選ぶと足りない記録だけが追加されます。</p>
     <h2 class="gh">データ</h2>
     <div class="g"><button class="rw orx" id="copyAll">すべての記録をコピー</button><button class="rw orx" id="openImp">記録を読み込む</button></div>
     <textarea class="copybox" id="dump" readonly hidden aria-label="記録のJSON"></textarea>
@@ -441,7 +446,7 @@ function saveCustom(){
 }
 function setStatus(){
   const t=S.mode==='db'?(S.ready?'記録はClaudeのアカウントに保存されます。どの端末からも同じ記録が見られます。':'記録を読み込み中…')
-    :S.mode==='local'?'記録はこの端末のブラウザの中にだけ保存されています。ときどき設定の「すべての記録をコピー」で控えを取っておくと安心です。':'読み込み中…';
+    :S.mode==='local'?'記録はこの端末のブラウザの中にだけ保存されています。ときどき設定の「iCloudにバックアップ」で控えを取っておくと安心です。':'読み込み中…';
   $('#status').textContent=t;$('#where').textContent=t;
 }
 /* app links: open the app when possible, the web page after a failed try */
@@ -684,7 +689,7 @@ $('#calw').addEventListener('pointerup',e=>{
 $('#addToday').onclick=()=>openDay(key(new Date()));
 $('#openHist').onclick=()=>{S.hpart='';renderHistSeg();renderHist();push('histS')};
 $('#openRm').onclick=()=>{renderRm();openModal('rmS')};
-$('#openSet').onclick=()=>{setStatus();$('#dump').hidden=true;$('#linkErr').textContent='';renderLinks();openModal('setS')};
+$('#openSet').onclick=()=>{setStatus();renderBkLast();$('#impMsg').textContent='';$('#dump').hidden=true;$('#linkErr').textContent='';renderLinks();openModal('setS')};
 
 /* ---------- day ---------- */
 function openDay(k){
@@ -1013,8 +1018,35 @@ $('#linkForm').addEventListener('change',()=>{
   if(S.mode==='db')db.doc('config/settings').set(next).then(()=>toast('リンクを保存しました'),()=>toast('保存できませんでした'));
   else{saveLocal();toast('リンクを保存しました')}
 });
+const backupText=()=>JSON.stringify({app:'kintore-memo',v:1,days:S.days,custom:S.custom,links:S.links,menus:S.menus});
+const BK='kintore-memo-backup';let bkMem='';
+function renderBkLast(){
+  let t=bkMem;try{t=localStorage.getItem(BK)||bkMem}catch(e){}
+  const d=t?new Date(+t):null;
+  $('#bkLast').textContent=d&&!isNaN(d)?`前回のバックアップ　${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:'まだバックアップしていません';
+}
+$('#bkUp').onclick=async()=>{
+  if(!S.ready){toast('記録を読み込み中です');return}
+  const name=`kintore-memo-${key(new Date())}.json`;
+  const file=new File([backupText()],name,{type:'application/json'});
+  const done=()=>{bkMem=String(Date.now());try{localStorage.setItem(BK,bkMem)}catch(e){}renderBkLast()};
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]});done();toast('バックアップしました')}
+    catch(e){if(e?.name!=='AbortError')toast('共有メニューを開けませんでした')}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  done();toast('ファイルを保存しました');
+};
+$('#bkIn').onclick=()=>{if(!S.ready){toast('記録を読み込み中です');return}$('#bkFile').value='';$('#bkFile').click()};
+$('#bkFile').onchange=async e=>{
+  const fl=e.target.files?.[0];if(!fl)return;
+  let txt='';try{txt=await fl.text()}catch(err){}
+  importText(txt,'選んだファイルに記録が見つかりませんでした。「iCloudにバックアップ」で保存したファイルを選んでください。');
+};
 $('#copyAll').onclick=async()=>{
-  const txt=JSON.stringify({app:'kintore-memo',v:1,days:S.days,custom:S.custom,links:S.links,menus:S.menus});
+  const txt=backupText();
   $('#imp').hidden=true;
   try{await navigator.clipboard.writeText(txt);toast('コピーしました')}
   catch(e){const d=$('#dump');d.hidden=false;d.value=txt;d.focus();d.select();toast('下の欄を全選択してコピーしてください')}
@@ -1067,10 +1099,11 @@ $('#openImp').onclick=()=>{
   $('#dump').hidden=true;const box=$('#imp');box.hidden=!box.hidden;$('#impMsg').textContent='';
   if(!box.hidden){$('#impText').value='';$('#impText').focus()}
 };
-$('#doImp').onclick=()=>{
+$('#doImp').onclick=()=>importText($('#impText').value,'記録が見つかりませんでした。「すべての記録をコピー」で取った文字をそのまま貼り付けてください。');
+function importText(txt,miss){
   if(!S.ready){toast('記録を読み込み中です');return}
-  const b=parseBackup($('#impText').value);
-  if(!b||(!b.n&&!b.menus.length)){$('#impMsg').textContent='記録が見つかりませんでした。「すべての記録をコピー」で取った文字をそのまま貼り付けてください。';return}
+  const b=parseBackup(txt);
+  if(!b||(!b.n&&!b.menus.length)){$('#impMsg').textContent=miss;return}
   $('#impMsg').textContent='';$('#impText').blur();
   sheet(`${b.n}日分・${b.ex}種目の記録${b.menus.length?`と${b.menus.length}件のメニュー`:''}が見つかりました。今の記録に追加します。同じ日の同じ種目は、セット数が多いほうを残します。`,'読み込む',()=>{
     const n=mergeBackup(b);
@@ -1079,7 +1112,7 @@ $('#doImp').onclick=()=>{
     $('#impMsg').textContent=parts.length?parts.join('と')+'を追加しました。':'新しく追加するものはありませんでした。';
     toast(parts.length?'読み込みました':'追加するものはありません');
   },false);
-};
+}
 
 /* ---------- shared controls ---------- */
 document.addEventListener('click',e=>{
