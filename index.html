@@ -245,7 +245,7 @@ label.fld input::placeholder{color:var(--chev)}
     <div class="g" id="sets"></div>
     <p class="gf">タップで値を入力欄へ。左にスワイプで削除。</p>
     <div class="ip">
-      <div class="ipc"><label for="w">重量（kg）</label><input id="w" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0"><div class="stp"><button type="button" data-d="w,-2.5" aria-label="2.5kg減らす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/></svg></button><button type="button" data-d="w,2.5" aria-label="2.5kg増やす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10M7 2v10"/></svg></button></div></div>
+      <div class="ipc"><label for="w">重量（kg）</label><input id="w" type="number" inputmode="decimal" step="0.25" min="0" placeholder="自重"><div class="stp"><button type="button" data-d="w,-2.5" aria-label="2.5kg減らす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/></svg></button><button type="button" data-d="w,2.5" aria-label="2.5kg増やす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10M7 2v10"/></svg></button></div></div>
       <div class="ipc"><label for="r">回数</label><input id="r" type="number" inputmode="numeric" step="1" min="0" placeholder="0"><div class="stp"><button type="button" data-d="r,-1" aria-label="1回減らす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/></svg></button><button type="button" data-d="r,1" aria-label="1回増やす"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10M7 2v10"/></svg></button></div></div>
     </div>
     <button class="pb" id="addSet">セットを追加</button>
@@ -270,7 +270,7 @@ label.fld input::placeholder{color:var(--chev)}
     <h1 class="lt" id="hdT"></h1>
     <p class="lsub" id="hdSub"></p>
     <div class="mets" id="hdM"></div>
-    <h2 class="gh">1日ごとの最高重量</h2>
+    <h2 class="gh" id="chartH">1日ごとの最高重量</h2>
     <div class="g chartc"><svg id="chart" role="img" aria-label="最高重量の推移"></svg></div>
     <h2 class="gh">記録</h2>
     <div class="g" id="hdList"></div>
@@ -356,7 +356,8 @@ const short=k=>{const d=fromKey(k);return `${d.getMonth()+1}/${d.getDate()}（${
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
 const fmtW=w=>String(Math.round(w*100)/100);
 const e1rm=s=>{const w=num(s.w),r=num(s.r);return r<=1?w:w*(1+r/30)};
-const setTxt=sets=>(sets||[]).map(s=>`${fmtW(num(s.w))}kg×${num(s.r)}`).join(' / ');
+const wTxt=w=>num(w)?`${fmtW(num(w))}kg`:'自重';
+const setTxt=sets=>(sets||[]).map(s=>`${wTxt(s.w)}×${num(s.r)}`).join(' / ');
 
 const S={days:{},custom:{},links:{},view:new Date(),ready:false,mode:'',dayKey:'',part:'胸',hpart:'',hex:'',draft:null,modal:'',pts:[]};
 S.view.setDate(1);
@@ -694,14 +695,14 @@ function openEntry(ex,part){
   $('#exMeta').textContent=`${S.draft.part}・${jp(S.dayKey)}`;
   $('#prev').innerHTML=last?`<h2 class="gh" style="margin-top:6px">前回 ${short(last[0])}</h2><div class="g"><div class="rw"><span class="ti" style="font:600 17px var(--r)">${esc(setTxt(last[1].sets))}${last[1].memo?`<small class="mm" style="font-family:var(--f);font-weight:400">${esc(last[1].memo)}</small>`:''}</span></div></div>`:'';
   const seed=S.draft.sets.at(-1)||last?.[1].sets[0];
-  $('#w').value=seed?fmtW(num(seed.w)):'';
+  $('#w').value=seed&&num(seed.w)?fmtW(num(seed.w)):'';
   $('#r').value=seed?num(seed.r):'';
   $('#memo').value=S.draft.memo;
   renderSets();push('exS');
 }
 function renderSets(fresh){
   const d=S.draft;
-  $('#sets').innerHTML=d.sets.length?d.sets.map((s,i)=>`<div class="sw${fresh&&i===d.sets.length-1?' new':''}"><button class="del" data-rm="${i}">削除</button><button class="rw" data-load="${i}"><span class="no">${i+1}</span><span class="val">${fmtW(s.w)}<small>kg</small>×<small></small>${s.r}<small>回</small></span><span class="acc">1RM ${Math.round(e1rm(s))}</span></button></div>`).join('')
+  $('#sets').innerHTML=d.sets.length?d.sets.map((s,i)=>`<div class="sw${fresh&&i===d.sets.length-1?' new':''}"><button class="del" data-rm="${i}">削除</button><button class="rw" data-load="${i}"><span class="no">${i+1}</span><span class="val">${s.w?`${fmtW(s.w)}<small>kg</small>`:'自重<small></small>'}×<small></small>${s.r}<small>回</small></span><span class="acc">${s.w?`1RM ${Math.round(e1rm(s))}`:''}</span></button></div>`).join('')
     :'<div class="rw"><span class="ti sub">まだセットがありません</span></div>';
 }
 function commit(){
@@ -724,7 +725,7 @@ $('#sets').onclick=e=>{
   const x=e.target.closest('[data-rm]');
   if(x){S.draft.sets.splice(+x.dataset.rm,1);openRow=null;renderSets();commit();return}
   const l=e.target.closest('[data-load]');
-  if(l){const s=S.draft.sets[+l.dataset.load];$('#w').value=fmtW(s.w);$('#r').value=s.r}
+  if(l){const s=S.draft.sets[+l.dataset.load];$('#w').value=s.w?fmtW(s.w):'';$('#r').value=s.r}
 };
 let mt=null;
 function flushMemo(){if(mt){clearTimeout(mt);mt=null;commit()}}
@@ -741,7 +742,7 @@ function renderHist(){
     e.n++;e.last=k;it.sets.forEach(s=>{e.best=Math.max(e.best,num(s.w))});
   }));
   const list=Object.values(m).filter(e=>!S.hpart||e.part===S.hpart).sort((a,b)=>b.last.localeCompare(a.last));
-  $('#hist').innerHTML=list.length?list.map(e=>`<button class="rw" data-hx="${esc(e.ex)}"><span class="ti">${esc(e.ex)}<small>${esc(e.part)}・${e.n}回・最終 ${short(e.last)}</small></span><span class="acc"><span style="font:600 16px var(--r);color:var(--ink)">${fmtW(e.best)}kg</span>${CHEV}</span></button>`).join('')
+  $('#hist').innerHTML=list.length?list.map(e=>`<button class="rw" data-hx="${esc(e.ex)}"><span class="ti">${esc(e.ex)}<small>${esc(e.part)}・${e.n}回・最終 ${short(e.last)}</small></span><span class="acc"><span style="font:600 16px var(--r);color:var(--ink)">${e.best?fmtW(e.best)+'kg':'自重'}</span>${CHEV}</span></button>`).join('')
     :'<div class="rw"><span class="ti sub">まだ記録がありません</span></div>';
 }
 $('#hist').onclick=e=>{const b=e.target.closest('[data-hx]');if(!b)return;S.hex=b.dataset.hx;renderHD();push('hdS');requestAnimationFrame(drawChart)};
@@ -752,8 +753,10 @@ function renderHD(){
   let best=0,rm=0;rows.forEach(([,it])=>it.sets.forEach(s=>{best=Math.max(best,num(s.w));rm=Math.max(rm,e1rm(s))}));
   $('#hdT').textContent=ex;$('#hdT2').textContent=ex;
   $('#hdSub').textContent=rows[0]?.[1].part||'';
-  $('#hdM').innerHTML=[['最高重量',fmtW(best),'kg'],['推定1RM',Math.round(rm),'kg'],['記録した日',rows.length,'日']].map(([l,v,u])=>`<div class="met"><span>${l}</span><b>${v}<small>${u}</small></b></div>`).join('');
-  S.pts=rows.filter(([,it])=>it.sets.length).slice(-12).map(([k,it])=>({k,v:Math.max(...it.sets.map(s=>num(s.w)))}));
+  const bw=!best,maxR=Math.max(0,...rows.flatMap(([,it])=>it.sets.map(s=>num(s.r))));
+  S.unit=bw?'回':'kg';$('#chartH').textContent=bw?'1日ごとの最高回数':'1日ごとの最高重量';
+  $('#hdM').innerHTML=(bw?[['重さ','自重',''],['最高回数',maxR,'回'],['記録した日',rows.length,'日']]:[['最高重量',fmtW(best),'kg'],['推定1RM',Math.round(rm),'kg'],['記録した日',rows.length,'日']]).map(([l,v,u])=>`<div class="met"><span>${l}</span><b>${v}<small>${u}</small></b></div>`).join('');
+  S.pts=rows.filter(([,it])=>it.sets.length).slice(-12).map(([k,it])=>({k,v:Math.max(...it.sets.map(s=>num(bw?s.r:s.w)))}));
   $('#hdList').innerHTML=rows.length?rows.slice().reverse().map(([k,it])=>`<div class="rw"><span class="ti">${jp(k)}<small>${it.sets.length?esc(setTxt(it.sets)):'—'}</small>${it.memo?`<small class="mm">${esc(it.memo)}</small>`:''}</span></div>`).join('')
     :'<div class="rw"><span class="ti sub">記録がありません</span></div>';
   drawChart();
@@ -764,12 +767,12 @@ function drawChart(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ct">2日以上記録するとグラフが表示されます</text>`;return}
   const ys=pts.map(q=>q.v),mn=Math.min(...ys),mx=Math.max(...ys),rg=mx-mn||1;
-  const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>H-28-(v-mn)/rg*(H-58);
+  const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>mx===mn?(H-20)/2:H-28-(v-mn)/rg*(H-58);
   const mi=ys.indexOf(mx);
   svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-20}" y2="${H-20}" stroke="var(--sep)" stroke-width=".5"/>`+
     `<polyline points="${pts.map((q,i)=>X(i)+','+Y(q.v)).join(' ')}" fill="none" stroke="var(--or)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
     pts.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="${i===mi?4.5:3}" fill="${i===mi?'var(--or)':'var(--cell)'}" stroke="var(--or)" stroke-width="2"/>`).join('')+
-    `<text x="${Math.min(W-p-20,Math.max(p+20,X(mi)))}" y="${Y(mx)-11}" text-anchor="middle" class="cv">${fmtW(mx)}kg</text>`+
+    `<text x="${Math.min(W-p-20,Math.max(p+20,X(mi)))}" y="${Y(mx)-11}" text-anchor="middle" class="cv">${fmtW(mx)}${S.unit||'kg'}</text>`+
     `<text x="${p}" y="${H-4}" class="ct">${short(pts[0].k)}</text><text x="${W-p}" y="${H-4}" text-anchor="end" class="ct">${short(pts.at(-1).k)}</text>`;
 }
 const chartRO=new ResizeObserver(()=>{if(S.hex)drawChart()});
@@ -869,7 +872,7 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-cm]')){closeModal();return}
   if(t.dataset.d){
     const[id,step]=t.dataset.d.split(','),inp=$('#'+id);
-    inp.value=fmtW(Math.max(0,Math.round((num(inp.value)+parseFloat(step))*100)/100));
+    const nv=Math.max(0,Math.round((num(inp.value)+parseFloat(step))*100)/100);inp.value=id==='w'&&!nv?'':fmtW(nv);
     inp.dispatchEvent(new Event('input',{bubbles:true}));return;
   }
   if(t.dataset.k){openDay(t.dataset.k)}
