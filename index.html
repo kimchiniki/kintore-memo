@@ -76,8 +76,8 @@ button.rw:active,a.rw:active,label.rw:active{background:var(--press)}
 .orx{color:var(--or)}
 
 /* swipe rows */
-.sw{position:relative;overflow:hidden;background:var(--red)}
-.sw .del{position:absolute;right:0;top:0;bottom:0;width:84px;color:#fff;font-size:15px;font-weight:500;text-align:center}
+.sw{position:relative;overflow:hidden;background:var(--cell)}
+.sw .del{position:absolute;right:1px;top:1px;bottom:1px;width:130px;padding-left:46px;background:var(--red);color:#fff;font-size:15px;font-weight:500;text-align:center}
 .sw>.rw{transition:transform .4s var(--ease)}
 .sw>.rw.drag{transition:none}
 .new{animation:rin .45s var(--ease)}
@@ -137,6 +137,18 @@ button.rw:active,a.rw:active,label.rw:active{background:var(--press)}
 .stp button:active{background:var(--press)}
 textarea#memo{display:block;width:100%;border:0;background:none;resize:none;min-height:96px;padding:12px 16px;font-size:17px;line-height:1.4}
 
+/* menus */
+.prog{height:3px;background:var(--fill)}
+.prog i{display:block;height:100%;background:var(--or);transition:width .45s var(--ease)}
+.ckc{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--chev);flex:none;display:grid;place-items:center;color:#fff;transition:background .25s,border-color .25s}
+.ckc.on{background:var(--or);border-color:var(--or)}
+.ckc svg{width:13px;height:13px}
+.gh .bb{min-height:0;min-width:0;padding:0;font-size:13px;display:inline}
+.ghr{display:flex;justify-content:space-between;align-items:baseline}
+.hd{touch-action:none;color:var(--chev);padding:10px;margin:-10px -8px -10px 0;cursor:grab;flex:none}
+.hd svg{width:18px;height:18px}
+#meList>.sw{transition:transform .25s var(--ease)}
+#meList>.sw.lift{transition:none;z-index:3;box-shadow:0 10px 28px rgba(0,0,0,.2)}
 /* history */
 .mets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .met{background:var(--cell);border-radius:12px;padding:10px 12px}
@@ -207,6 +219,7 @@ label.fld input::placeholder{color:var(--chev)}
     <button class="pb" id="addToday"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg>今日のトレーニングを記録</button>
     <div class="g" style="margin-top:24px">
       <button class="rw ico" id="openHist"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 15h12M5 12V9M9 12V4M13 12V7"/></svg></span><span class="ti">種目別の記録</span><span class="acc"><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"/></svg></span></button>
+      <button class="rw ico" id="openMenus"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.5 4.5h9M6.5 9h9M6.5 13.5h9"/><circle cx="3" cy="4.5" r=".9" fill="currentColor" stroke="none"/><circle cx="3" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="3" cy="13.5" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="ti">メニュー</span><span class="acc"><span id="menuCount"></span><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"/></svg></span></button>
       <button class="rw ico" id="openRm"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5v5M6.5 5v8M11.5 5v8M14 6.5v5M6.5 9h5M1.5 9h1M15.5 9h1"/></svg></span><span class="ti">RM計算</span><span class="acc"><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"/></svg></span></button>
     </div>
     <h2 class="gh">リンク</h2>
@@ -226,8 +239,9 @@ label.fld input::placeholder{color:var(--chev)}
   <div class="sc"><div class="in">
     <h1 class="lt" id="dayT"></h1>
     <p class="lsub" id="daySub"></p>
+    <div id="dayMenu"></div>
     <div id="dayList"></div>
-    <h2 class="gh">種目を選ぶ</h2>
+    <h2 class="gh" id="dayGh">種目を選ぶ</h2>
     <div class="seg" id="parts"></div>
     <div class="g" id="exList"></div>
     <form class="g" id="addEx" style="margin-top:12px"><div class="rw"><input id="newEx" class="ti" placeholder="種目を追加" aria-label="追加する種目名" maxlength="40" style="border:0;background:none;font-size:17px;padding:0"><button class="bb b" style="min-height:24px;padding:0">追加</button></div></form>
@@ -252,6 +266,42 @@ label.fld input::placeholder{color:var(--chev)}
     <h2 class="gh">メモ</h2>
     <div class="g"><textarea id="memo" rows="3" placeholder="フォーム、調子、次回の目標など" aria-label="メモ"></textarea></div>
     <div class="g" style="margin-top:28px"><button class="rw dz" id="delEx">この種目の記録を削除</button></div>
+  </div></div>
+</section>
+
+<section class="screen" id="menuS" hidden data-bt="メニュー">
+  <header class="nav"><div class="l"><button class="bb back" data-pop><svg viewBox="0 0 12 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10.5l8 8.5"/></svg><span></span></button></div><div class="t">メニュー</div><div class="r"><button class="bb" id="newMenu" aria-label="メニューを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></header>
+  <div class="sc"><div class="in">
+    <h1 class="lt">メニュー</h1>
+    <div class="g" id="menuList"></div>
+    <p class="gf">日付の画面でメニューを選ぶと、その日にやる種目が順番に並びます。</p>
+    <h2 class="gh">過去の記録から作る</h2>
+    <div class="g" id="fromDays"></div>
+  </div></div>
+</section>
+
+<section class="screen" id="menuEd" hidden>
+  <header class="nav"><div class="l"><button class="bb back" data-pop><svg viewBox="0 0 12 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10.5l8 8.5"/></svg><span></span></button></div><div class="t" id="meT2"></div><div class="r"><button class="bb b" data-pop>完了</button></div></header>
+  <div class="sc"><div class="in">
+    <h1 class="lt" id="meT"></h1>
+    <div class="g"><label class="rw fld"><span class="ti">名前<input id="meName" maxlength="20" placeholder="メニューA" autocomplete="off"></span></label></div>
+    <h2 class="gh">種目</h2>
+    <div class="g" id="meList"></div>
+    <div class="g" style="margin-top:12px"><button class="rw orx" id="meAdd">種目を追加</button></div>
+    <p class="gf">右の三本線をドラッグして並べ替え、左にスワイプでメニューから外せます。</p>
+    <div class="g" style="margin-top:28px"><button class="rw dz" id="meDel">このメニューを削除</button></div>
+  </div></div>
+</section>
+
+<section class="screen" id="pickS" hidden data-bt="種目">
+  <header class="nav"><div class="l"><button class="bb back" data-pop><svg viewBox="0 0 12 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10.5l8 8.5"/></svg><span></span></button></div><div class="t">種目を追加</div><div class="r"><button class="bb b" data-pop>完了</button></div></header>
+  <div class="sc"><div class="in">
+    <h1 class="lt">種目を追加</h1>
+    <p class="lsub" id="pickSub"></p>
+    <div class="seg" id="pparts"></div>
+    <div class="g" id="pickList"></div>
+    <form class="g" id="pickNew" style="margin-top:12px"><div class="rw"><input id="pickIn" class="ti" placeholder="新しい種目" aria-label="新しい種目名" maxlength="40" style="border:0;background:none;font-size:17px;padding:0"><button class="bb b" style="min-height:24px;padding:0">追加</button></div></form>
+    <p class="gf">タップするとメニューに入り、もう一度タップすると外れます。</p>
   </div></div>
 </section>
 
@@ -359,7 +409,7 @@ const e1rm=s=>{const w=num(s.w),r=num(s.r);return r<=1?w:w*(1+r/30)};
 const wTxt=w=>num(w)?`${fmtW(num(w))}kg`:'自重';
 const setTxt=sets=>(sets||[]).map(s=>`${wTxt(s.w)}×${num(s.r)}`).join(' / ');
 
-const S={days:{},custom:{},links:{},view:new Date(),ready:false,mode:'',dayKey:'',part:'胸',hpart:'',hex:'',draft:null,modal:'',pts:[]};
+const S={days:{},custom:{},links:{},view:new Date(),ready:false,mode:'',dayKey:'',part:'胸',hpart:'',hex:'',draft:null,modal:'',pts:[],menus:[],pick:{},me:null,ppart:'胸'};
 S.view.setDate(1);
 let db=null,blockClick=false;
 const has=k=>(S.days[k]?.items||[]).length>0;
@@ -372,8 +422,8 @@ function toast(t){const el=$('#toast');$('#toastT').textContent=t;el.classList.a
 /* ---------- storage ---------- */
 const okLink=(l,u)=>typeof u==='string'&&l.re.test(u);
 function readLinks(o){const r={};LINKS.forEach(l=>{r[l.id]=okLink(l,o?.[l.id])?o[l.id]:''});return r}
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.days=o.days||{};S.custom=o.custom||{};S.links=readLinks(o.links||{music:o.music})}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days:S.days,custom:S.custom,links:S.links}))}catch(e){toast('この端末に保存できませんでした')}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.days=o.days||{};S.custom=o.custom||{};S.links=readLinks(o.links||{music:o.music});S.menus=cleanMenus(o.menus)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days:S.days,custom:S.custom,links:S.links,menus:S.menus}))}catch(e){toast('この端末に保存できませんでした')}}
 const timers={},chains={};
 function save(k){
   if(S.mode!=='db'){saveLocal();return}
@@ -464,6 +514,8 @@ function pop(){
   setTimeout(()=>{if(!nav.includes(id))el.hidden=true},520);
   if(id==='exS'){flushMemo();S.draft=null;renderDay()}
   if(id==='hdS')S.hex='';
+  if(id==='pickS')renderMenuEd();
+  if(id==='menuEd'){S.me=null;renderMenus()}
 }
 document.querySelectorAll('.sc').forEach(sc=>{
   const nv=sc.parentElement.querySelector('.nav');
@@ -504,7 +556,7 @@ document.addEventListener('pointercancel',endEdge);
 let rs=null,openRow=null;
 function closeRow(){if(openRow){openRow.style.transform='';openRow=null}}
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.sw .del'))return;
+  if(e.target.closest('.sw .del')||e.target.closest('.hd'))return;
   const row=e.target.closest('.sw>.rw');
   if(openRow&&row!==openRow){closeRow();block();return}
   if(!row||e.clientX<=22)return;
@@ -642,21 +694,28 @@ function openDay(k){
   seg($('#parts'),PARTS.map(p=>({v:p,l:p})),S.part,p=>{S.part=p;renderExList()});
   push('dayS');
 }
+function lastMap(k){
+  const last={};
+  Object.keys(S.days).filter(x=>x<k).sort().reverse().forEach(x=>(S.days[x].items||[]).forEach(it=>{if(!last[it.ex]&&it.sets.length)last[it.ex]=[x,it]}));
+  return last;
+}
 function renderDay(){
   const k=S.dayKey;if(!k)return;
+  const am=renderDayMenu(),inMenu=new Set(am?am.items.map(x=>x.ex):[]);
   const day=S.days[k],d=fromKey(k);
   scr('dayS').dataset.bt=`${d.getMonth()+1}月${d.getDate()}日`;
   $('#dayT').textContent=jp(k);$('#dayT2').textContent=jp(k);
   const n=has(k)?day.items.length:0,sets=has(k)?day.items.reduce((a,it)=>a+it.sets.length,0):0;
   $('#daySub').textContent=n?`${n}種目・${sets}セット`:'種目を選んで記録しましょう';
-  $('#dayList').innerHTML=n?'<h2 class="gh" style="margin-top:6px">この日の記録</h2><div class="g">'+day.items.map((it,i)=>
+  const rest=n?day.items.map((it,i)=>[it,i]).filter(([it])=>!inMenu.has(it.ex)):[];
+  $('#dayList').innerHTML=rest.length?`<h2 class="gh" style="margin-top:${am?28:6}px">${am?'メニュー以外の記録':'この日の記録'}</h2><div class="g">`+rest.map(([it,i])=>
     `<div class="sw"><button class="del" data-deli="${i}">削除</button><button class="rw" data-i="${i}"><span class="ti">${esc(it.ex)}<small>${it.sets.length?esc(setTxt(it.sets)):'セットなし'}</small>${it.memo?`<small class="mm">${esc(it.memo)}</small>`:''}</span><span class="acc">${esc(it.part)}${CHEV}</span></button></div>`).join('')+'</div>':'';
+  $('#dayGh').textContent=am?'ほかの種目を足す':'種目を選ぶ';
   renderExList();
 }
 function renderExList(){
   const done=new Set((S.days[S.dayKey]?.items||[]).map(it=>it.ex));
-  const last={};
-  Object.keys(S.days).filter(k=>k<S.dayKey).sort().reverse().forEach(k=>(S.days[k].items||[]).forEach(it=>{if(!last[it.ex]&&it.sets.length)last[it.ex]=[k,it]}));
+  const last=lastMap(S.dayKey);
   const row=n=>{const l=last[n];return `<button class="rw" data-ex="${esc(n)}"><span class="ti">${esc(n)}${l?`<small>前回 ${short(l[0])}　${esc(setTxt(l[1].sets))}</small>`:''}</span><span class="acc">${done.has(n)?CHECK:''}${CHEV}</span></button>`};
   $('#exList').innerHTML=PRESET[S.part].map(row).join('')+customOf(S.part).map(n=>`<div class="sw"><button class="del" data-delc="${esc(n)}">外す</button>${row(n)}</div>`).join('');
 }
@@ -680,6 +739,159 @@ $('#addEx').onsubmit=e=>{
   if(!PRESET[S.part].includes(n)&&!customOf(S.part).includes(n)){S.custom={...S.custom,[S.part]:[...customOf(S.part),n]};saveCustom()}
   $('#newEx').value='';$('#newEx').blur();renderExList();openEntry(n,S.part);
 };
+
+/* ---------- menus ---------- */
+const PLUS='<svg class="chev" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:14px;height:14px;color:var(--or)"><path d="M7 1.5v11M1.5 7h11"/></svg>';
+const TICK='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 7.5 3 3 6-6.5"/></svg>';
+const GRIP='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h12M3 9h12M3 12h12"/></svg>';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const menuById=id=>S.menus.find(m=>m.id===id);
+const partsOf=m=>[...new Set(m.items.map(x=>x.part))].join('・');
+const menuSub=m=>m.items.length?`${m.items.length}種目・${partsOf(m)}`:'種目なし';
+function nextName(){for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const n='メニュー'+c;if(!S.menus.some(m=>m.name===n))return n}return 'メニュー'}
+let menuT=null;
+function saveMenus(){
+  renderMenuCount();
+  if(S.mode!=='db'){saveLocal();return}
+  clearTimeout(menuT);
+  menuT=setTimeout(()=>{menuT=null;db.doc('config/menus').set({menus:S.menus}).catch(()=>toast('メニューを保存できませんでした'))},400);
+}
+function renderMenuCount(){$('#menuCount').textContent=S.menus.length?S.menus.length+'件':''}
+function renderMenus(){
+  $('#menuList').innerHTML=S.menus.length?S.menus.map(m=>`<button class="rw" data-mid="${esc(m.id)}"><span class="ti">${esc(m.name)}<small>${esc(menuSub(m))}</small></span><span class="acc">${CHEV}</span></button>`).join('')
+    :'<div class="rw"><span class="ti sub">まだメニューがありません。右上の＋か、下の記録から作れます。</span></div>';
+  const ks=Object.keys(S.days).filter(has).sort().reverse().slice(0,10);
+  $('#fromDays').innerHTML=ks.length?ks.map(k=>`<button class="rw" data-from="${k}"><span class="ti">${jp(k)}<small>${esc(S.days[k].items.map(i=>i.ex).join('、'))}</small></span><span class="acc">${PLUS}</span></button>`).join('')
+    :'<div class="rw"><span class="ti sub">まだ記録がありません</span></div>';
+}
+function newMenu(items){
+  const m={id:uid(),name:nextName(),items};
+  S.menus=[...S.menus,m];saveMenus();renderMenus();openMenuEd(m.id);
+}
+$('#openMenus').onclick=()=>{renderMenus();push('menuS')};
+$('#newMenu').onclick=()=>newMenu([]);
+$('#menuList').onclick=e=>{const b=e.target.closest('[data-mid]');if(b)openMenuEd(b.dataset.mid)};
+$('#fromDays').onclick=e=>{
+  const b=e.target.closest('[data-from]');if(!b)return;
+  const seen=new Set(),items=(S.days[b.dataset.from]?.items||[]).filter(i=>!seen.has(i.ex)&&seen.add(i.ex)).map(i=>({ex:i.ex,part:i.part}));
+  newMenu(items);toast('記録からメニューを作りました');
+};
+function openMenuEd(id){
+  const m=menuById(id);if(!m)return;
+  S.me=id;$('#meName').value=m.name;renderMenuEd();push('menuEd');
+}
+function renderMenuEd(){
+  const m=menuById(S.me);if(!m)return;
+  $('#meT').textContent=m.name;$('#meT2').textContent=m.name;scr('menuEd').dataset.bt=m.name;
+  $('#meList').innerHTML=m.items.length?m.items.map((x,i)=>`<div class="sw"><button class="del" data-mrm="${i}">外す</button><div class="rw"><span class="ti">${esc(x.ex)}<small>${esc(x.part)}</small></span><span class="hd" aria-label="並べ替え">${GRIP}</span></div></div>`).join('')
+    :'<div class="rw"><span class="ti sub">「種目を追加」から入れてください</span></div>';
+}
+$('#meName').addEventListener('input',e=>{
+  const m=menuById(S.me);if(!m)return;
+  m.name=e.target.value.trim().slice(0,20)||'メニュー';
+  $('#meT').textContent=m.name;$('#meT2').textContent=m.name;scr('menuEd').dataset.bt=m.name;saveMenus();
+});
+$('#meList').onclick=e=>{
+  const x=e.target.closest('[data-mrm]');if(!x)return;
+  const m=menuById(S.me);if(!m)return;
+  m.items.splice(+x.dataset.mrm,1);openRow=null;saveMenus();renderMenuEd();
+};
+$('#meDel').onclick=()=>{
+  const m=menuById(S.me);if(!m)return;
+  sheet(`「${m.name}」を削除します。これまでの記録は消えません。`,'メニューを削除',()=>{
+    S.menus=S.menus.filter(x=>x.id!==m.id);Object.keys(S.pick).forEach(k=>{if(S.pick[k]===m.id)delete S.pick[k]});
+    saveMenus();pop();toast('メニューを削除しました');
+  });
+};
+/* drag to reorder */
+let dr=null;
+$('#meList').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.hd');if(!h)return;
+  e.preventDefault();e.stopPropagation();
+  const rows=[...$('#meList').children],row=h.closest('.sw');
+  dr={row,rows,id:e.pointerId,y0:e.clientY,from:rows.indexOf(row),to:rows.indexOf(row),h:row.getBoundingClientRect().height};
+  row.classList.add('lift');
+  try{h.setPointerCapture(e.pointerId)}catch(err){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;
+  const dy=e.clientY-dr.y0;
+  dr.to=Math.max(0,Math.min(dr.rows.length-1,dr.from+Math.round(dy/dr.h)));
+  dr.row.style.transform=`translateY(${dy}px)`;
+  dr.rows.forEach((x,i)=>{if(x===dr.row)return;let sh=0;
+    if(dr.from<dr.to&&i>dr.from&&i<=dr.to)sh=-dr.h;
+    if(dr.from>dr.to&&i<dr.from&&i>=dr.to)sh=dr.h;
+    x.style.transform=sh?`translateY(${sh}px)`:''});
+});
+function endDrag(){
+  if(!dr)return;const d=dr;dr=null;block();
+  const m=menuById(S.me);
+  if(m&&d.from!==d.to){const[it]=m.items.splice(d.from,1);m.items.splice(d.to,0,it);saveMenus()}
+  renderMenuEd();
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+/* picker */
+$('#meAdd').onclick=()=>{
+  seg($('#pparts'),PARTS.map(p=>({v:p,l:p})),S.ppart,p=>{S.ppart=p;renderPick()});
+  renderPick();push('pickS');
+};
+function renderPick(){
+  const m=menuById(S.me);if(!m)return;
+  const inM=new Set(m.items.map(x=>x.ex));
+  scr('pickS').dataset.bt=m.name;
+  $('#pickSub').textContent=`${m.name}・${m.items.length}種目`;
+  $('#pickList').innerHTML=[...PRESET[S.ppart],...customOf(S.ppart)].map(n=>`<button class="rw" data-pk="${esc(n)}"><span class="ti">${esc(n)}</span><span class="acc">${inM.has(n)?CHECK:''}</span></button>`).join('');
+}
+$('#pickList').onclick=e=>{
+  const b=e.target.closest('[data-pk]');if(!b)return;
+  const m=menuById(S.me);if(!m)return;
+  const n=b.dataset.pk,i=m.items.findIndex(x=>x.ex===n);
+  if(i>=0)m.items.splice(i,1);else m.items.push({ex:n,part:S.ppart});
+  saveMenus();renderPick();
+};
+$('#pickNew').onsubmit=e=>{
+  e.preventDefault();const n=$('#pickIn').value.trim();if(!n)return;
+  const m=menuById(S.me);if(!m)return;
+  if(!PRESET[S.ppart].includes(n)&&!customOf(S.ppart).includes(n)){S.custom={...S.custom,[S.ppart]:[...customOf(S.ppart),n]};saveCustom()}
+  if(!m.items.some(x=>x.ex===n))m.items.push({ex:n,part:S.ppart});
+  saveMenus();$('#pickIn').value='';$('#pickIn').blur();renderPick();
+};
+/* menu on the day screen */
+function activeMenu(k){
+  if(S.pick[k]!==undefined)return menuById(S.pick[k])||null;
+  const ex=new Set((S.days[k]?.items||[]).map(i=>i.ex));if(!ex.size)return null;
+  let best=null,bn=0;
+  S.menus.forEach(m=>{const n=m.items.filter(x=>ex.has(x.ex)).length;if(n>bn){bn=n;best=m}});
+  return best&&bn>=Math.min(2,best.items.length)?best:null;
+}
+function renderDayMenu(){
+  const k=S.dayKey,box=$('#dayMenu');
+  if(!S.menus.length){box.innerHTML='';return null}
+  const m=activeMenu(k);
+  if(!m){
+    box.innerHTML='<h2 class="gh" style="margin-top:6px">メニューから始める</h2><div class="g">'+S.menus.map(x=>`<button class="rw" data-use="${esc(x.id)}"><span class="ti">${esc(x.name)}<small>${esc(menuSub(x))}</small></span><span class="acc">${CHEV}</span></button>`).join('')+'</div>';
+    return null;
+  }
+  const byEx={};(S.days[k]?.items||[]).forEach(i=>{byEx[i.ex]=i});
+  const last=lastMap(k),done=m.items.filter(x=>byEx[x.ex]?.sets.length).length;
+  box.innerHTML=`<h2 class="gh ghr" style="margin-top:6px"><span>${esc(m.name)}　${done} / ${m.items.length}種目</span><button class="bb" data-use="">変更</button></h2><div class="g"><div class="prog"><i style="width:${m.items.length?done/m.items.length*100:0}%"></i></div>`+
+    m.items.map(x=>{const it=byEx[x.ex],ok=!!(it&&it.sets.length),l=last[x.ex];
+      return `<button class="rw" data-mex="${esc(x.ex)}" data-mpart="${esc(x.part)}"><span class="ckc${ok?' on':''}">${ok?TICK:''}</span><span class="ti">${esc(x.ex)}<small>${ok?esc(setTxt(it.sets)):l?`前回 ${short(l[0])}　${esc(setTxt(l[1].sets))}`:esc(x.part)}</small></span><span class="acc">${CHEV}</span></button>`}).join('')+'</div>';
+  return m;
+}
+$('#dayMenu').onclick=e=>{
+  const u=e.target.closest('[data-use]');
+  if(u){S.pick[S.dayKey]=u.dataset.use;renderDay();return}
+  const b=e.target.closest('[data-mex]');if(b)openEntry(b.dataset.mex,b.dataset.mpart);
+};
+function cleanMenus(a){
+  return (Array.isArray(a)?a:[]).filter(m=>m&&typeof m.name==='string'&&Array.isArray(m.items)).slice(0,30).map(m=>({
+    id:typeof m.id==='string'&&m.id?m.id.slice(0,40):uid(),
+    name:m.name.trim().slice(0,20)||'メニュー',
+    items:m.items.filter(x=>x&&typeof x.ex==='string'&&x.ex.trim()).slice(0,40).map(x=>({ex:x.ex.trim().slice(0,40),part:PARTS.includes(x.part)?x.part:'胸'}))
+  }));
+}
 
 /* ---------- entry ---------- */
 function lastRecord(ex,before){
@@ -802,7 +1014,7 @@ $('#linkForm').addEventListener('change',()=>{
   else{saveLocal();toast('リンクを保存しました')}
 });
 $('#copyAll').onclick=async()=>{
-  const txt=JSON.stringify({app:'kintore-memo',v:1,days:S.days,custom:S.custom,links:S.links});
+  const txt=JSON.stringify({app:'kintore-memo',v:1,days:S.days,custom:S.custom,links:S.links,menus:S.menus});
   $('#imp').hidden=true;
   try{await navigator.clipboard.writeText(txt);toast('コピーしました')}
   catch(e){const d=$('#dump');d.hidden=false;d.value=txt;d.focus();d.select();toast('下の欄を全選択してコピーしてください')}
@@ -825,7 +1037,7 @@ function parseBackup(txt){
   }
   const custom={};
   if(o.custom&&typeof o.custom==='object')PARTS.forEach(p=>{if(Array.isArray(o.custom[p]))custom[p]=[...new Set(o.custom[p].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,40)))]});
-  return{days,custom,links:o.links&&typeof o.links==='object'?readLinks(o.links):null,n,ex};
+  return{days,custom,links:o.links&&typeof o.links==='object'?readLinks(o.links):null,menus:cleanMenus(o.menus),n,ex};
 }
 function mergeBackup(b){
   let added=0;
@@ -844,6 +1056,9 @@ function mergeBackup(b){
   let lch=false;
   if(b.links){const nl={...S.links};LINKS.forEach(l=>{if(!nl[l.id]&&b.links[l.id]){nl[l.id]=b.links[l.id];lch=true}});
     if(lch){S.links=nl;renderLinks();if(S.mode==='db')db.doc('config/settings').set(nl).catch(()=>toast('リンクを保存できませんでした'))}}
+  const nm=b.menus.filter(m=>!S.menus.some(x=>x.name===m.name)).map(m=>({...m,id:uid()}));
+  if(nm.length){S.menus=[...S.menus,...nm];if(S.mode==='db')saveMenus();else renderMenuCount()}
+  b.addedMenus=nm.length;
   if(S.mode!=='db')saveLocal();
   renderHome();
   return added;
@@ -855,13 +1070,14 @@ $('#openImp').onclick=()=>{
 $('#doImp').onclick=()=>{
   if(!S.ready){toast('記録を読み込み中です');return}
   const b=parseBackup($('#impText').value);
-  if(!b||!b.n){$('#impMsg').textContent='記録が見つかりませんでした。「すべての記録をコピー」で取った文字をそのまま貼り付けてください。';return}
+  if(!b||(!b.n&&!b.menus.length)){$('#impMsg').textContent='記録が見つかりませんでした。「すべての記録をコピー」で取った文字をそのまま貼り付けてください。';return}
   $('#impMsg').textContent='';$('#impText').blur();
-  sheet(`${b.n}日分・${b.ex}種目の記録が見つかりました。今の記録に追加します。同じ日の同じ種目は、セット数が多いほうを残します。`,'読み込む',()=>{
+  sheet(`${b.n}日分・${b.ex}種目の記録${b.menus.length?`と${b.menus.length}件のメニュー`:''}が見つかりました。今の記録に追加します。同じ日の同じ種目は、セット数が多いほうを残します。`,'読み込む',()=>{
     const n=mergeBackup(b);
     $('#impText').value='';$('#imp').hidden=true;
-    $('#impMsg').textContent=n?`${n}日分の記録を追加しました。`:'新しく追加する記録はありませんでした。';
-    toast(n?'読み込みました':'追加する記録はありません');
+    const parts=[n?`${n}日分の記録`:'',b.addedMenus?`${b.addedMenus}件のメニュー`:''].filter(Boolean);
+    $('#impMsg').textContent=parts.length?parts.join('と')+'を追加しました。':'新しく追加するものはありませんでした。';
+    toast(parts.length?'読み込みました':'追加するものはありません');
   },false);
 };
 
@@ -887,9 +1103,10 @@ document.addEventListener('keydown',e=>{
 /* ---------- start ---------- */
 renderHome();renderLinks();
 (async()=>{
+  const afterMenus=()=>{renderMenuCount();const top=nav.at(-1);if(top==='menuS')renderMenus();else if(top==='menuEd')renderMenuEd();else if(top==='pickS')renderPick();else if(top==='dayS')renderDay()};
   let ns=null;
   try{if(window.claude?.use)ns=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),20000))])}catch(e){}
-  if(!ns){S.mode='local';try{navigator.storage?.persist?.()}catch(e){}loadLocal();S.ready=true;setStatus();renderHome();renderLinks();return}
+  if(!ns){S.mode='local';try{navigator.storage?.persist?.()}catch(e){}loadLocal();S.ready=true;setStatus();renderHome();renderLinks();renderMenuCount();return}
   db=ns;S.mode='db';setStatus();
   db.doc('config/settings').onSnapshot(s=>{S.links=readLinks(s.exists?s.data():{});renderLinks()},()=>{});
   const tm=setTimeout(()=>{if(!S.ready){S.ready=true;setStatus()}},10000);
@@ -904,6 +1121,7 @@ renderHome();renderLinks();
     else if(top==='histS')renderHist();
     else if(top==='hdS')renderHD();
   },()=>{toast('記録を読み込めませんでした')});
+  db.doc('config/menus').onSnapshot(s=>{if(menuT)return;S.menus=cleanMenus(s.exists?s.data().menus:[]);afterMenus()},()=>{});
   db.doc('config/exercises').onSnapshot(s=>{S.custom=(s.exists&&s.data().custom)||{};if(nav.at(-1)==='dayS')renderExList()},()=>{});
 })();
 }
