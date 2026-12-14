@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="2026-12-14.2">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -530,6 +531,7 @@ function pop(){
   if(id==='hdS')S.hex='';
   if(id==='pickS')renderMenuEd();
   if(id==='menuEd'){S.me=null;renderMenus()}
+  if(nav.length===1)setTimeout(applyUpdate,560);
 }
 document.querySelectorAll('.sc').forEach(sc=>{
   const nv=sc.parentElement.querySelector('.nav');
@@ -609,7 +611,7 @@ function closeModal(){
   const el=scr(id);el.classList.remove('drag');el.style.transform='';el.classList.remove('on');
   $('#scrim').classList.remove('on');document.body.classList.remove('mopen');S.modal='';
   if(document.activeElement)document.activeElement.blur();
-  setTimeout(()=>{if(S.modal!==id)el.hidden=true},520);
+  setTimeout(()=>{if(S.modal!==id)el.hidden=true;applyUpdate()},520);
 }
 let md=null;
 document.addEventListener('pointerdown',e=>{
@@ -1142,8 +1144,31 @@ document.addEventListener('keydown',e=>{
   else pop();
 });
 
+/* ---------- updates ---------- */
+const APP_V=document.querySelector('meta[name=app-version]')?.content||'';
+let newV='',lastCheck=0;
+const idle=()=>nav.length===1&&!S.modal&&!$('#as').classList.contains('on')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+function applyUpdate(){
+  if(!newV||!idle())return;
+  try{if(sessionStorage.getItem('kintore-upd')===newV)return;sessionStorage.setItem('kintore-upd',newV)}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(newV));
+}
+async function checkUpdate(){
+  if(inFrame||!/^https?:$/.test(location.protocol)||!APP_V)return;
+  if(Date.now()-lastCheck<60000)return;lastCheck=Date.now();
+  try{
+    const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=(await r.text()).match(/<meta name="app-version" content="([^"]+)"/)?.[1];
+    if(!v||v===APP_V)return;
+    newV=v;
+    if(idle())applyUpdate();else toast('新しい版があります。ホームに戻ると更新します');
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);
+
 /* ---------- start ---------- */
-renderHome();renderLinks();
+renderHome();renderLinks();checkUpdate();
 (async()=>{
   const afterMenus=()=>{renderMenuCount();const top=nav.at(-1);if(top==='menuS')renderMenus();else if(top==='menuEd')renderMenuEd();else if(top==='pickS')renderPick();else if(top==='dayS')renderDay()};
   let ns=null;
