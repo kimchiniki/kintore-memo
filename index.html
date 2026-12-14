@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2026-12-14.2">
+<meta name="app-version" content="2026-12-14.3">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="筋トレMEMO">
+<meta name="apple-mobile-web-app-title" content="Gymoir">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>筋トレメモ</title>
+<title>Gymoir</title>
 <meta name="claude:search" content="個人用の筋トレ記録アプリ。iPhoneの純正アプリのような画面で、黒いカレンダーカードのトレーニングした日がオレンジで光る。日付をタップして部位を切り替え、種目を選び、重量・回数・メモをセットごとに記録する。左端スワイプで戻る、左スワイプで削除、種目別のベストと推移グラフ、1RM計算、Apple Music・YouTube・Instagramへのリンクもある。トレーニングログ、ワークアウト手帳。">
 <style>
 :root{color-scheme:light dark;--or:#ff5a1f;--red:light-dark(#ff3b30,#ff453a);--gbg:light-dark(#f2f2f7,#000);--cell:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#8a8a8e,#8d8d93);--sep:light-dark(#d1d1d6,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--press:light-dark(#e1e1e6,#2c2c2e);--bar:light-dark(rgba(246,246,248,.8),rgba(22,22,24,.8));--card:light-dark(#0b0b0b,#1c1c1e);--chev:light-dark(#c4c4c7,#5a5a5f);--ease:cubic-bezier(.32,.72,0,1);--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;--r:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Hiragino Sans",system-ui,sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
@@ -210,9 +210,9 @@ label.fld input::placeholder{color:var(--chev)}
 <div id="stage">
 
 <section class="screen cur" id="home" data-bt="ホーム">
-  <header class="nav"><div class="l"></div><div class="t">筋トレ MEMO</div><div class="r"><button class="bb" id="goToday">今日</button><button class="bb" id="openSet" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h5M12 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></header>
+  <header class="nav"><div class="l"></div><div class="t">Gymoir</div><div class="r"><button class="bb" id="goToday">今日</button><button class="bb" id="openSet" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h5M12 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></header>
   <div class="sc"><div class="in">
-    <h1 class="lt">筋トレ MEMO</h1>
+    <h1 class="lt">Gymoir</h1>
     <section class="calc" aria-label="カレンダー">
       <div class="ch">
         <p class="m"><span id="mName">December</span><span id="mYear">2026</span></p>
@@ -1038,7 +1038,7 @@ function renderBkLast(){
 }
 $('#bkUp').onclick=async()=>{
   if(!S.ready){toast('記録を読み込み中です');return}
-  const name=`kintore-memo-${key(new Date())}.json`;
+  const name=`Gymoir-${key(new Date())}.json`;
   const file=new File([backupText()],name,{type:'application/json'});
   const done=()=>{bkMem=String(Date.now());try{localStorage.setItem(BK,bkMem)}catch(e){}renderBkLast()};
   if(navigator.canShare?.({files:[file]})){
