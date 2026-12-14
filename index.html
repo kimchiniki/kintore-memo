@@ -137,6 +137,12 @@ button.rw:active,a.rw:active,label.rw:active{background:var(--press)}
 .stp button:active{background:var(--press)}
 textarea#memo{display:block;width:100%;border:0;background:none;resize:none;min-height:96px;padding:12px 16px;font-size:17px;line-height:1.4}
 
+/* quick links on the entry screen */
+.qk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.qkb{display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 4px 11px;background:var(--cell);border-radius:12px;font-size:12px;color:var(--sub);transition:background .15s}
+.qkb:active{background:var(--press)}
+.qkb .tile{width:36px;height:36px;border-radius:9px}
+.qkb .tile svg{width:20px;height:20px}
 /* menus */
 .prog{height:3px;background:var(--fill)}
 .prog i{display:block;height:100%;background:var(--or);transition:width .45s var(--ease)}
@@ -224,9 +230,9 @@ label.fld input::placeholder{color:var(--chev)}
     </div>
     <h2 class="gh">リンク</h2>
     <div class="g">
-      <a class="rw ico" id="lk-music" href="https://music.apple.com/jp/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.5 13V4.5l8-1.5v8"/><circle cx="4.7" cy="13" r="1.8"/><circle cx="12.7" cy="11" r="1.8"/></svg></span><span class="ti">Apple Music<small id="sub-music"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
-      <a class="rw ico" id="lk-youtube" href="https://www.youtube.com/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="3"/><path d="M7.5 6.8v4.4L11.2 9z" fill="currentColor"/></svg></span><span class="ti">YouTube<small id="sub-youtube"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
-      <a class="rw ico" id="lk-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="4"/><circle cx="9" cy="9" r="3"/><circle cx="12.9" cy="5.1" r=".7" fill="currentColor"/></svg></span><span class="ti">Instagram<small id="sub-instagram"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
+      <a class="rw ico" id="lk-music" data-l="music" href="https://music.apple.com/jp/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.5 13V4.5l8-1.5v8"/><circle cx="4.7" cy="13" r="1.8"/><circle cx="12.7" cy="11" r="1.8"/></svg></span><span class="ti">Apple Music<small id="sub-music"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
+      <a class="rw ico" id="lk-youtube" data-l="youtube" href="https://www.youtube.com/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="3"/><path d="M7.5 6.8v4.4L11.2 9z" fill="currentColor"/></svg></span><span class="ti">YouTube<small id="sub-youtube"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
+      <a class="rw ico" id="lk-instagram" data-l="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="4"/><circle cx="9" cy="9" r="3"/><circle cx="12.9" cy="5.1" r=".7" fill="currentColor"/></svg></span><span class="ti">Instagram<small id="sub-instagram"></small></span><span class="acc"><svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
     </div>
     <h2 class="gh">最近のトレーニング</h2>
     <div class="g" id="recent"></div>
@@ -265,6 +271,7 @@ label.fld input::placeholder{color:var(--chev)}
     <button class="pb" id="addSet">セットを追加</button>
     <h2 class="gh">メモ</h2>
     <div class="g"><textarea id="memo" rows="3" placeholder="フォーム、調子、次回の目標など" aria-label="メモ"></textarea></div>
+    <div class="qk"><a class="qkb" data-l="music" href="https://music.apple.com/jp/" target="_blank" rel="noopener" aria-label="Apple Musicを開く"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.5 13V4.5l8-1.5v8"/><circle cx="4.7" cy="13" r="1.8"/><circle cx="12.7" cy="11" r="1.8"/></svg></span>Apple Music</a><a class="qkb" data-l="youtube" href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTubeを開く"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="3"/><path d="M7.5 6.8v4.4L11.2 9z" fill="currentColor"/></svg></span>YouTube</a><a class="qkb" data-l="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagramを開く"><span class="tile"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="4"/><circle cx="9" cy="9" r="3"/><circle cx="12.9" cy="5.1" r=".7" fill="currentColor"/></svg></span>Instagram</a></div>
     <div class="g" style="margin-top:28px"><button class="rw dz" id="delEx">この種目の記録を削除</button></div>
   </div></div>
 </section>
@@ -475,9 +482,11 @@ function appUrl(id,web){
 }
 function renderLinks(){
   LINKS.forEach(l=>{
-    const u=S.links[l.id]||'',web=u||l.home,app=webOnly[l.id]?'':appUrl(l.id,web),a=$('#lk-'+l.id);
-    a.href=app||web;a.dataset.app=app?'1':'';
-    if(app&&!inFrame)a.removeAttribute('target');else a.target='_blank';
+    const u=S.links[l.id]||'',web=u||l.home,app=webOnly[l.id]?'':appUrl(l.id,web);
+    document.querySelectorAll(`[data-l="${l.id}"]`).forEach(a=>{
+      a.href=app||web;a.dataset.app=app?'1':'';
+      if(app&&!inFrame)a.removeAttribute('target');else a.target='_blank';
+    });
     $('#sub-'+l.id).textContent=u?l.set:'';
     const inp=$('#url-'+l.id);if(document.activeElement!==inp)inp.value=u;
   });
@@ -487,9 +496,9 @@ const leftPage=()=>{clearTimeout(appTry);appTry=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leftPage()});
 window.addEventListener('pagehide',leftPage);
 window.addEventListener('blur',leftPage);
-document.querySelectorAll('[id^=lk-]').forEach(a=>a.addEventListener('click',()=>{
+document.querySelectorAll('[data-l]').forEach(a=>a.addEventListener('click',()=>{
   if(!a.dataset.app)return;
-  const id=a.id.slice(3);clearTimeout(appTry);
+  const id=a.dataset.l;clearTimeout(appTry);
   appTry=setTimeout(()=>{
     appTry=null;if(document.hidden||!document.hasFocus())return;
     webOnly[id]=true;renderLinks();
